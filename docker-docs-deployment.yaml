@@ -1,0 +1,48 @@
+# Filename: docker-docs-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # Name of the Deployment object
+  name: docker-docs-deployment
+  # Labels to apply to the Deployment
+  labels:
+    app: docker-docs # Label used for selecting/grouping
+spec:
+  # Number of desired Pods
+  replicas: 2 # Start with 2 replicas for availability
+  # Selector to find which Pods belong to this Deployment
+  selector:
+    matchLabels:
+      app: docker-docs # Must match the labels in the Pod template
+  # Template describing the Pods that will be created
+  template:
+    metadata:
+      # Labels to apply to each Pod created by this Deployment
+      labels:
+        app: docker-docs
+    spec:
+      containers:
+        # Definition of the container to run in the Pod
+      - name: docs-container # Name of the container within the Pod
+        image: docker/getting-started # The Docker image to use
+        ports:
+        - containerPort: 80 # The port the application listens on inside the container
+          protocol: TCP # Specify the protocol (TCP is default)
+
+
+# Service to expose the Deployment
+apiVersion: v1
+kind: Service
+metadata:
+  name: docker-docs-service # Name of the Service
+  labels:
+    app: docker-docs # Label to match the Deployment
+spec:
+  type: ClusterIP # Type of Service to expose the Pods externally
+  ports:
+    - port: 80 # Port exposed by the Service
+      targetPort: 80 # Port on the container to forward traffic to
+      protocol: TCP # Protocol used for the Service
+  selector:
+    app: docker-docs # Selector to find the Pods to route traffic to
+  # Optional: LoadBalancer IP (if needed for specific cloud providers)

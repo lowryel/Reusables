@@ -1,0 +1,56 @@
+# Filename: docker-docs-ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: docker-docs-ingress
+  labels:
+    app: docker-docs
+  # --- IMPORTANT ---
+  # Annotations are often REQUIRED for specific Ingress controllers or features.
+  # Uncomment and adjust annotations based on your setup (e.g., Nginx, AWS ALB, GKE).
+  # annotations:
+    # Example for Nginx Ingress Controller:
+    # kubernetes.io/ingress.class: "nginx"
+    # nginx.ingress.kubernetes.io/rewrite-target: / # Example: if rewriting is needed
+    # Example for AWS Load Balancer Controller (ALB):
+    # kubernetes.io/ingress.class: "alb"
+    # alb.ingress.kubernetes.io/scheme: internet-facing
+    # alb.ingress.kubernetes.io/target-type: ip
+    # --- Add other annotations for TLS, CORS, etc. as needed ---
+spec:
+  # --- IMPORTANT ---
+  # Specify the Ingress Controller class name managing this Ingress.
+  # This MUST match the class your controller is configured for.
+  # Examples: "nginx", "alb", "gce", "traefik" (check your controller's docs)
+  ingressClassName: "cilium" # CHANGE THIS to your actual ingress class name
+  rules:
+  # --- Option 1: Define a Host ---
+  # Replace 'docker-docs.yourdomain.com' with your actual desired hostname.
+  # You will need to configure DNS to point this hostname to your Ingress Controller's external IP/DNS.
+  - host: "docs.ugen.com" # CHANGE THIS or remove 'host' line for default host
+    http:
+      paths:
+      - path: / # Matches requests to the root path
+        pathType: Prefix # Matches "/" and any path starting with "/"
+        backend:
+          service:
+            # Name of the Service defined above
+            name: docker-docs-service
+            port:
+              # Port number exposed by the Service
+              number: 80
+  # --- Option 2: Default Backend (if no host/path matches or if host is omitted) ---
+  # Uncomment this section if you want this service to be the default for the IP
+  # defaultBackend:
+  #   service:
+  #     name: docker-docs-service
+  #     port:
+  #       number: 80
+
+  # --- Optional: TLS/HTTPS Configuration ---
+  # Uncomment and configure this section to enable HTTPS.
+  # You need a TLS Secret containing your certificate and key.
+  # tls:
+  # - hosts:
+  #   - "docker-docs.yourdomain.com" # Must match the host in the rules
+  #   secretName: docker-docs-tls-secret # Name of the K8s Secret containing TLS cert+key
